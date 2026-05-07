@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scanner</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #000; color: white; margin: 0; }
+        video { width: 100%; height: auto; display: block; background: #222; }
+        #btn { padding: 20px; background: #007AFF; color: white; border: none; font-size: 20px; margin: 50px auto; border-radius: 12px; display: block; width: 80%; }
+        #status { padding: 20px; font-size: 18px; color: #00FF00; }
+    </style>
+</head>
+<body>
+    <button id="btn">START SCANNER</button>
+    <div id="status">Ready</div>
+    <video id="webcam" autoplay playsinline muted></video>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@0.0.1-alpha.10/dist/tf-tflite.min.js"></script>
+
+    <script>
+        const btn = document.getElementById('btn');
+        const video = document.getElementById('webcam');
+        const status = document.getElementById('status');
+
+        btn.onclick = async () => {
+            btn.style.display = 'none';
+            status.innerText = "Connecting to Camera...";
+            
+            try {
+                // We start the camera FIRST, then load the model. 
+                // This 'wakes up' Safari's memory so malloc doesn't fail.
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" }
+                });
+                video.srcObject = stream;
+                
+                status.innerText = "Loading Model (Please wait)...";
+                const model = await tflite.loadTFLiteModel('train-5.tflite');
+                status.innerText = "SCANNING ACTIVE";
+                
+            } catch (e) {
+                status.style.color = "red";
+                status.innerText = "iPhone Error: " + e.message;
+            }
+        };
+    </script>
+</body>
+</html>
